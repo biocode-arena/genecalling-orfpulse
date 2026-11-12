@@ -22,14 +22,12 @@ Rank 2 of 20 in the genecalling Software Ranking, feed of 2026-11-11.
 
 *Figure 1. How OrfPulse works. Steps of the default run in the benchmark, summarised by an LLM from the benchmarked source, each anchored to code lines. Tags name the ontology slot. ◆ step uses a method outside the reference library (figure 2).*
 
-The program encodes both DNA strands and initializes coding probabilities from GC-dependent positional frequencies and fixed codon weights.
-Two training passes update smoothed codon and conditional dicodon scores, start-codon priors and ribosome-binding-site weights.
-Inputs with more than 150 contigs or 7 Mb of valid sequence use 11 GC-bin models, with Gaussian weighting of training counts.
-Outside that mode, inputs with at least 30 kb of valid sequence undergo a selected-segment coverage test that can remove TGA or TAG from the stop set.
-Candidate scores combine coding evidence, contrast with other reading frames, upstream motifs, length terms and coupling bonuses.
-Up to three alternative starts per ORF enter a dynamic program that chains genes using orientation-dependent overlap limits and costs, plus same-strand neighbor bonuses.
-Candidates with an open 3′ end participate in selection, but only stop-terminated predictions are written as GFF3 CDS rows.
-GC-bin mode retains the standard stop set.
+- Initializes coding probabilities from GC-dependent positional frequencies and fixed codon weights
+- Updates codon, conditional dicodon, start-codon and ribosome-binding-site scores in two training passes
+- Uses 11 GC-bin models for inputs above 150 contigs or 7 Mb of valid sequence, retaining standard stops
+- Can remove TGA or TAG from the stop set via a coverage test outside GC-bin mode for inputs ≥30 kb of valid sequence
+- Chains genes from up to three starts per ORF by dynamic programming with orientation-dependent overlap limits and costs
+- Writes only stop-terminated GFF3 CDS rows, although candidates with an open 3′ end participate in selection
 
 ## Design compared with established tools
 

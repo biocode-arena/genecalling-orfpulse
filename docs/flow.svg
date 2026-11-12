@@ -92,8 +92,8 @@
 <g data-stage="prune">
 <rect x="16" y="1200" width="316" height="86" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
 <text x="28" y="1221.04" font-size="14" fill="#202c3a" font-weight="600">Prune starts per stop</text>
-<text x="28" y="1241.32" font-size="12" fill="#56657a">Keep ≤3 per stop region within 12 of best; use</text>
-<text x="28" y="1256.32" font-size="12" fill="#56657a">score cutoffs of 0.5 or 2.2.</text>
+<text x="28" y="1241.32" font-size="12" fill="#56657a">Keep ≤3 starts per stop region within 12 of the</text>
+<text x="28" y="1256.32" font-size="12" fill="#56657a">best score; use score cutoffs of 0.5 or 2.2.</text>
 <text x="28" y="1270.96" font-size="11" fill="#56657a">Drops: other candidate starts</text>
 </g>
 <g data-stage="chain">

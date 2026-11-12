@@ -540,7 +540,7 @@
     {
       "id": "prune",
       "title": "Prune starts per stop",
-      "detail": "Keep ≤3 per stop region within 12 of best; use score cutoffs of 0.5 or 2.2.",
+      "detail": "Keep ≤3 starts per stop region within 12 of the best score; use score cutoffs of 0.5 or 2.2.",
       "methods": [],
       "condition": null,
       "drops": "other candidate starts",
