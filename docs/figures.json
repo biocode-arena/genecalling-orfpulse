@@ -1,0 +1,26 @@
+{
+  "flow_has_accent_key": true,
+  "flow_stage_count": 12,
+  "flow_stage_titles": [
+    "Read DNA and measure GC",
+    "Infer stop codons",
+    "Seed coding models",
+    "Assign contigs by GC",
+    "Refit sequence models",
+    "Accumulate coding log odds",
+    "Enumerate candidate genes",
+    "Score translation starts",
+    "Adjust length and total score",
+    "Prune starts per stop",
+    "Select a gene chain",
+    "Trace back and write genes"
+  ],
+  "tool": "OrfPulse",
+  "category": "genecalling",
+  "ontology_task": "genecalling",
+  "feed_date": "2026-11-11",
+  "ontology_row_count": 34,
+  "tool_method_count": 10,
+  "ontology_outside_count": 1,
+  "ontology_alt": "OrfPulse ranks 2 of 20 in genecalling (Combined 93.2, SOTA baseline 83.4). It uses 10 ontology methods; 1 is outside the reference library (1 published in field)."
+}

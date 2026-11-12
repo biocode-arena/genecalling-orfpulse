@@ -1,0 +1,757 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "OrfPulse",
+  "category": "genecalling",
+  "source": {
+    "files": [
+      "build.sh",
+      "orfpulse.cpp",
+      "run.sh"
+    ]
+  },
+  "author": {
+    "model": "gpt-6-astra",
+    "date": "2026-11-12"
+  },
+  "inputs": [
+    {
+      "id": "genome",
+      "label": "Genomic DNA",
+      "format": "FASTA",
+      "read": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "cds",
+      "label": "Predicted CDS",
+      "format": "GFF3"
+    }
+  ],
+  "stages": [
+    {
+      "id": "read",
+      "title": "Read DNA and measure GC",
+      "detail": "Encode both strands; choose 11 models above 150 contigs or 7 Mb of valid bases, else one.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [
+        "genome"
+      ],
+      "evidence": [
+        {
+          "file": "run.sh",
+          "lines": [
+            14,
+            14
+          ],
+          "snippet": "exec \"$DIR/orfpulse\" \"$GENOME\" \"$OUT\" \"$THREADS\""
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            347,
+            347
+          ],
+          "snippet": "std::ifstream in(genome_path);"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            382,
+            390
+          ],
+          "snippet": "c.rseq[n - 1 - i] = (b < 4) ? (3 - b) : 4;"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            390,
+            395
+          ],
+          "snippet": "bool is_metagenome = (contigs.size() > 150) || (total_bp > 7000000);"
+        }
+      ]
+    },
+    {
+      "id": "stops",
+      "title": "Infer stop codons",
+      "detail": "Omit TGA or TAG as a stop if coverage by segments ≥300 nt gains >8 percentage points.",
+      "methods": [],
+      "condition": "If one model and ≥30 kb",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            398,
+            399
+          ],
+          "snippet": "if (!is_metagenome && total_bp >= 30000) {"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            406,
+            411
+          ],
+          "snippet": "auto chosen = select_contig_training_segments(ci, contigs[ci], m, 300);"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            413,
+            415
+          ],
+          "snippet": "double cov_std = eval_stop_cov({true, true, true});"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            417,
+            420
+          ],
+          "snippet": "if (cov_no_tga - cov_std > 0.08 && cov_no_tga >= cov_no_tag) {"
+        }
+      ]
+    },
+    {
+      "id": "seed",
+      "title": "Seed coding models",
+      "detail": "Seed one model or 11 at 22–72 % GC with GC-based base probabilities and codon weights.",
+      "methods": [
+        "model_training/self_training_on_input/heuristic_seed_model"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            136,
+            145
+          ],
+          "snippet": "double gc1 = std::clamp(0.72 * gc + 0.20, 0.24, 0.78);"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            157,
+            160
+          ],
+          "snippet": "cod_prob[c] = p1[b0] * p2[b1] * p3[b2] * w;"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            426,
+            429
+          ],
+          "snippet": "m.init_universal(global_gc, global_stops);"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            431,
+            435
+          ],
+          "snippet": "double g = 0.22 + b * 0.05;"
+        }
+      ]
+    },
+    {
+      "id": "assign",
+      "title": "Assign contigs by GC",
+      "detail": "Use the nearest GC center to select training segments and predict each contig.",
+      "methods": [
+        "model_training/model_choice/gc_content_selection"
+      ],
+      "condition": "If 11 models",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            439,
+            442
+          ],
+          "snippet": "int idx = (int)std::round((c_gc - 0.22) / 0.05);"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            464,
+            466
+          ],
+          "snippet": "int midx = get_model_idx(contigs[ci].gc);"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            577,
+            577
+          ],
+          "snippet": "const CodingModel& model = models[get_model_idx(c.gc)];"
+        }
+      ]
+    },
+    {
+      "id": "train",
+      "title": "Refit sequence models",
+      "detail": "Reselect segments (180–300 nt minimum); refit coding, background and start models.",
+      "methods": [
+        "model_training/self_training_on_input/iterative_reestimation"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            446,
+            446
+          ],
+          "snippet": "for (int pass = 0; pass < 2; ++pass) {"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            465,
+            466
+          ],
+          "snippet": "int min_train_len = std::min(300, std::max(180, (int)contigs[ci].fseq.size() / 2));"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            281,
+            293
+          ],
+          "snippet": "if (sc > 2.5) {"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            318,
+            331
+          ],
+          "snippet": "chosen.push_back(seg);"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            478,
+            484
+          ],
+          "snippet": "for (int pos = 0; pos + 2 < n; ++pos) {"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            500,
+            506
+          ],
+          "snippet": "for (int pos = seg.start_pos + 3; pos + 2 < seg.end_pos; pos += 3) {"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            508,
+            527
+          ],
+          "snippet": "if (seg.has_true_5p && seg.start_pos >= 20) {"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            533,
+            536
+          ],
+          "snippet": "w = std::exp(-(diff * diff) / (2.0 * 0.035 * 0.035));"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            554,
+            566
+          ],
+          "snippet": "models[m].update_from_counts(emp_cod[m], emp_bg_cod[m], emp_hex[m], emp_bg_hex[m]);"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            196,
+            217
+          ],
+          "snippet": "double w_hex = tot_cod / (tot_cod + 12000.0);"
+        }
+      ]
+    },
+    {
+      "id": "coding",
+      "title": "Accumulate coding log odds",
+      "detail": "Sum first-order codon Markov and marginal log odds for frame contrast and upstream ORFs.",
+      "methods": [
+        "coding_model/word_statistics/in_frame_word_log_odds"
+      ],
+      "condition": null,
+      "drops": "contigs <60 nt",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            576,
+            576
+          ],
+          "snippet": "if (n < 60) continue;"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            585,
+            590
+          ],
+          "snippet": "if (cf >= 0 && !model.stops.is_stop(cf)) v += (model.cod_llr[cf] - 0.035);"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            610,
+            625
+          ],
+          "snippet": "cur_sc += (p_cod >= 0) ? model.hex_llr[(p_cod << 6) | cod] : model.cod_llr[cod];"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            641,
+            653
+          ],
+          "snippet": "val = (prev_cod >= 0) ? model.hex_llr[(prev_cod << 6) | cod] : model.cod_llr[cod];"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            664,
+            673
+          ],
+          "snippet": "return 0.78 * raw_c + 0.22 * rel_contrast;"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            214,
+            217
+          ],
+          "snippet": "double p_cond_cod = (emp_hex[(c1 << 6) | c2] + ALPHA_HEX * cod_prob[c2]) / (row_cod + ALPHA_HEX);"
+        }
+      ]
+    },
+    {
+      "id": "candidates",
+      "title": "Enumerate candidate genes",
+      "detail": "Scan 6 frames for ≥90 nt ORFs with ATG/GTG/TTG starts or open contig ends.",
+      "methods": [
+        "candidate_generation/orf_enumeration/six_frame_orf_scan",
+        "candidate_generation/sequence_edges/partial_genes_at_sequence_edges"
+      ],
+      "condition": null,
+      "drops": "ORFs <90 nt",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            54,
+            55
+          ],
+          "snippet": "return c == CODON_ATG || c == CODON_GTG || c == CODON_TTG;"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            594,
+            595
+          ],
+          "snippet": "for (int strand = 0; strand < 2; ++strand) {"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            634,
+            636
+          ],
+          "snippet": "for (int frame = 0; frame < 3; ++frame) {"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            679,
+            687
+          ],
+          "snippet": "double pen_5p = is_3p_open ? -1.5 : -1.0;"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            720,
+            721
+          ],
+          "snippet": "int len_nt = (is_3p_open ? (stop_k - sk) : (stop_k - sk + 1)) * 3;"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            826,
+            838
+          ],
+          "snippet": "eval_orf(num_codons, true);"
+        }
+      ]
+    },
+    {
+      "id": "starts",
+      "title": "Score translation starts",
+      "detail": "Score starts, motifs and upstream AT; adjust for nearby ORFs and skipped coding.",
+      "methods": [
+        "translation_initiation/start_codon_model/start_codon_type_weights"
+      ],
+      "condition": "If start found",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            560,
+            566
+          ],
+          "snippet": "models[m].atg_prior = 1.60 + 0.8 * std::log(p_atg / 0.80);"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            80,
+            99
+          ],
+          "snippet": "int lo = std::max(0, start_pos - 20);"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            106,
+            116
+          ],
+          "snippet": "int lo = std::max(0, start_pos - 18);"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            224,
+            229
+          ],
+          "snippet": "return st + rbs + at_up_weight * at_up - 1.15;"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            718,
+            725
+          ],
+          "snippet": "double tis = model.score_tis(s, spos, scod) - (is_3p_open ? 1.0 : 0.0);"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            730,
+            737
+          ],
+          "snippet": "tis += cpl_bonus;"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            739,
+            766
+          ],
+          "snippet": "eff_cscore = raw_sk_cscore - up_pen * delta_up;"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            781,
+            782
+          ],
+          "snippet": "if (idx > 0 && (sk - starts[idx - 1]) <= 3) {"
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "title": "Adjust length and total score",
+      "detail": "Penalize ORFs <195 nt; reward stopped ORFs >270 nt; sum coding, start and local scores.",
+      "methods": [
+        "coding_model/orf_length_statistics/orf_length_distribution"
+      ],
+      "condition": "If start found",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            772,
+            775
+          ],
+          "snippet": "if (len_nt < 195) {"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            776,
+            777
+          ],
+          "snippet": "} else if (len_nt > 270 && !is_3p_open) {"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            786,
+            797
+          ],
+          "snippet": "win_adj = std::min(3.5, -0.85 * delta_win);"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            797,
+            797
+          ],
+          "snippet": "double tscore = eff_cscore + tis + len_prior + win_adj;"
+        }
+      ]
+    },
+    {
+      "id": "prune",
+      "title": "Prune starts per stop",
+      "detail": "Keep ≤3 per stop region within 12 of best; use score cutoffs of 0.5 or 2.2.",
+      "methods": [],
+      "condition": null,
+      "drops": "other candidate starts",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            806,
+            808
+          ],
+          "snippet": "std::sort(orf_cands.begin(), orf_cands.end(), [](const CandidateGene& a, const CandidateGene& b) {"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            811,
+            814
+          ],
+          "snippet": "if (g.partial_3p) return 2.2;"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            818,
+            822
+          ],
+          "snippet": "if (cg.total_score < orf_cands[0].total_score - 12.0) break;"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            822,
+            822
+          ],
+          "snippet": "if (++kept >= 3) break;"
+        }
+      ]
+    },
+    {
+      "id": "chain",
+      "title": "Select a gene chain",
+      "detail": "Use dynamic programming with strand, overlap and gap terms; scan predecessors within 15 kb.",
+      "methods": [
+        "gene_selection/global_optimisation/orf_chain_dynamic_programming",
+        "gene_selection/neighbour_terms/adjacent_gene_spacing_terms"
+      ],
+      "condition": null,
+      "drops": "candidates outside the best chain",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            844,
+            846
+          ],
+          "snippet": "if (a.right != b.right) return a.right < b.right;"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            849,
+            859
+          ],
+          "snippet": "double entry_cost = cands[i].partial_3p ? 2.8 : GENE_ENTRY_COST;"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            861,
+            865
+          ],
+          "snippet": "if (cands[i].left - cands[j].right > 15000) break;"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            867,
+            871
+          ],
+          "snippet": "int max_ov = same_strand ? 180 : (convergent ? 135 : 90);"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            873,
+            885
+          ],
+          "snippet": "pen = (ov <= 35) ? (0.07 * ov) : (2.45 + 0.14 * (ov - 35));"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            887,
+            898
+          ],
+          "snippet": "double cand_dp = dp[j] + node_val - pen;"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            901,
+            904
+          ],
+          "snippet": "if (dp[i] > best_dp_val) {"
+        }
+      ]
+    },
+    {
+      "id": "write",
+      "title": "Trace back and write genes",
+      "detail": "Trace the best positive chain; keep unique strand/stop pairs and write stop-inclusive CDS.",
+      "methods": [],
+      "condition": null,
+      "drops": "stopless ORFs and duplicate stops",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            909,
+            917
+          ],
+          "snippet": "if (!cands[cur].partial_3p) {"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            912,
+            915
+          ],
+          "snippet": "if (seen_stops.insert(key).second) {"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            919,
+            920
+          ],
+          "snippet": "std::reverse(chosen.begin(), chosen.end());"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            923,
+            923
+          ],
+          "snippet": "std::ofstream out(out_path);"
+        },
+        {
+          "file": "orfpulse.cpp",
+          "lines": [
+            929,
+            931
+          ],
+          "snippet": "<< std::fixed << std::setprecision(2) << g.total_score << \"\\t\""
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "read"
+    ],
+    [
+      "stops"
+    ],
+    [
+      "seed"
+    ],
+    [
+      "assign"
+    ],
+    [
+      "train"
+    ],
+    [
+      "coding"
+    ],
+    [
+      "candidates"
+    ],
+    [
+      "starts"
+    ],
+    [
+      "length"
+    ],
+    [
+      "prune"
+    ],
+    [
+      "chain"
+    ],
+    [
+      "write"
+    ]
+  ],
+  "loops": [
+    {
+      "first_row": 3,
+      "last_row": 4,
+      "label": "2 training passes"
+    }
+  ],
+  "bypass": [
+    {
+      "from": "candidates",
+      "to": "prune",
+      "label": "5′-edge ORFs"
+    }
+  ]
+}

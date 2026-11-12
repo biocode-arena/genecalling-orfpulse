@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="1639" viewBox="0 0 480 1639" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, &#x27;Liberation Sans&#x27;, sans-serif" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">How OrfPulse works</title>
+<desc id="figure-description">OrfPulse, genecalling: 12 stages of the default run, with code evidence.</desc>
+<rect x="0.5" y="0.5" width="479" height="1638" fill="#ffffff" stroke="#d5dde1" rx="8"/>
+<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">OrfPulse</text>
+<text x="16" y="49.32" font-size="12" fill="#56657a">genecalling · default run as benchmarked</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" fill="#56657a"/></marker></defs>
+<rect x="8" y="450" width="332" height="238" fill="#edf2f3" rx="6" data-loop="0"/>
+<path d="M174,204 V228" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,317 V341" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,430 V478" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,567 V591" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,680 V712" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,819 V843" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,950 V974" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,1063 V1087" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,1176 V1200" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,1286 V1310" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,1417 V1441" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,1527 V1551" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="genome"/>
+<path d="M332,896.5 H348 V1243 H332" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-bypass="0"/>
+<text x="356" y="1073.71" font-size="11" fill="#56657a">5′-edge ORFs</text>
+<rect x="34" y="456" width="98.952" height="16" fill="#edf2f3"/>
+<path d="M27,461 A6,6 0 1,0 28,466 M27,461 l-4,-1 m4,1 l-1,4" fill="none" stroke="#56657a" stroke-width="1.2"/>
+<text x="36" y="467.96" font-size="11" fill="#56657a">2 training passes</text>
+<g data-stage="read">
+<rect x="16" y="136" width="316" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="157.04" font-size="14" fill="#202c3a" font-weight="600">Read DNA and measure GC</text>
+<text x="28" y="177.32" font-size="12" fill="#56657a">Encode both strands; choose 11 models above</text>
+<text x="28" y="192.32" font-size="12" fill="#56657a">150 contigs or 7 Mb of valid bases, else one.</text>
+</g>
+<g data-stage="stops">
+<rect x="16" y="228" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="247.96" font-size="11" fill="#56657a" font-weight="600">If one model and ≥30 kb</text>
+<text x="28" y="270.04" font-size="14" fill="#202c3a" font-weight="600">Infer stop codons</text>
+<text x="28" y="290.32" font-size="12" fill="#56657a">Omit TGA or TAG as a stop if coverage by</text>
+<text x="28" y="305.32" font-size="12" fill="#56657a">segments ≥300 nt gains &gt;8 percentage points.</text>
+</g>
+<g data-stage="seed">
+<rect x="16" y="341" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<rect x="28" y="353" width="8" height="8" transform="rotate(45 32 357)" fill="#D55E00"/>
+<text x="40" y="360.96" font-size="11" fill="#56657a" font-weight="600">Model training</text>
+<text x="28" y="383.04" font-size="14" fill="#202c3a" font-weight="600">Seed coding models</text>
+<text x="28" y="403.32" font-size="12" fill="#56657a">Seed one model or 11 at 22–72 % GC with</text>
+<text x="28" y="418.32" font-size="12" fill="#56657a">GC-based base probabilities and codon weights.</text>
+</g>
+<g data-stage="assign">
+<rect x="16" y="478" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="497.96" font-size="11" fill="#56657a" font-weight="600">Model training · If 11 models</text>
+<text x="28" y="520.04" font-size="14" fill="#202c3a" font-weight="600">Assign contigs by GC</text>
+<text x="28" y="540.32" font-size="12" fill="#56657a">Use the nearest GC center to select training</text>
+<text x="28" y="555.32" font-size="12" fill="#56657a">segments and predict each contig.</text>
+</g>
+<g data-stage="train">
+<rect x="16" y="591" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="610.96" font-size="11" fill="#56657a" font-weight="600">Model training</text>
+<text x="28" y="633.04" font-size="14" fill="#202c3a" font-weight="600">Refit sequence models</text>
+<text x="28" y="653.32" font-size="12" fill="#56657a">Reselect segments (180–300 nt minimum); refit</text>
+<text x="28" y="668.32" font-size="12" fill="#56657a">coding, background and start models.</text>
+</g>
+<g data-stage="coding">
+<rect x="16" y="712" width="316" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="731.96" font-size="11" fill="#56657a" font-weight="600">Coding model</text>
+<text x="28" y="754.04" font-size="14" fill="#202c3a" font-weight="600">Accumulate coding log odds</text>
+<text x="28" y="774.32" font-size="12" fill="#56657a">Sum first-order codon Markov and marginal log</text>
+<text x="28" y="789.32" font-size="12" fill="#56657a">odds for frame contrast and upstream ORFs.</text>
+<text x="28" y="803.96" font-size="11" fill="#56657a">Drops: contigs &lt;60 nt</text>
+</g>
+<g data-stage="candidates">
+<rect x="16" y="843" width="316" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="862.96" font-size="11" fill="#56657a" font-weight="600">Candidate generation</text>
+<text x="28" y="885.04" font-size="14" fill="#202c3a" font-weight="600">Enumerate candidate genes</text>
+<text x="28" y="905.32" font-size="12" fill="#56657a">Scan 6 frames for ≥90 nt ORFs with</text>
+<text x="28" y="920.32" font-size="12" fill="#56657a">ATG/GTG/TTG starts or open contig ends.</text>
+<text x="28" y="934.96" font-size="11" fill="#56657a">Drops: ORFs &lt;90 nt</text>
+</g>
+<g data-stage="starts">
+<rect x="16" y="974" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="993.96" font-size="11" fill="#56657a" font-weight="600">Translation initiation · If start found</text>
+<text x="28" y="1016.04" font-size="14" fill="#202c3a" font-weight="600">Score translation starts</text>
+<text x="28" y="1036.32" font-size="12" fill="#56657a">Score starts, motifs and upstream AT; adjust for</text>
+<text x="28" y="1051.32" font-size="12" fill="#56657a">nearby ORFs and skipped coding.</text>
+</g>
+<g data-stage="length">
+<rect x="16" y="1087" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1106.96" font-size="11" fill="#56657a" font-weight="600">Coding model · If start found</text>
+<text x="28" y="1129.04" font-size="14" fill="#202c3a" font-weight="600">Adjust length and total score</text>
+<text x="28" y="1149.32" font-size="12" fill="#56657a">Penalize ORFs &lt;195 nt; reward stopped ORFs</text>
+<text x="28" y="1164.32" font-size="12" fill="#56657a">&gt;270 nt; sum coding, start and local scores.</text>
+</g>
+<g data-stage="prune">
+<rect x="16" y="1200" width="316" height="86" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1221.04" font-size="14" fill="#202c3a" font-weight="600">Prune starts per stop</text>
+<text x="28" y="1241.32" font-size="12" fill="#56657a">Keep ≤3 per stop region within 12 of best; use</text>
+<text x="28" y="1256.32" font-size="12" fill="#56657a">score cutoffs of 0.5 or 2.2.</text>
+<text x="28" y="1270.96" font-size="11" fill="#56657a">Drops: other candidate starts</text>
+</g>
+<g data-stage="chain">
+<rect x="16" y="1310" width="316" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1329.96" font-size="11" fill="#56657a" font-weight="600">Gene selection</text>
+<text x="28" y="1352.04" font-size="14" fill="#202c3a" font-weight="600">Select a gene chain</text>
+<text x="28" y="1372.32" font-size="12" fill="#56657a">Use dynamic programming with strand, overlap</text>
+<text x="28" y="1387.32" font-size="12" fill="#56657a">and gap terms; scan predecessors within 15 kb.</text>
+<text x="28" y="1401.96" font-size="11" fill="#56657a">Drops: candidates outside the best chain</text>
+</g>
+<g data-stage="write">
+<rect x="16" y="1441" width="316" height="86" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1462.04" font-size="14" fill="#202c3a" font-weight="600">Trace back and write genes</text>
+<text x="28" y="1482.32" font-size="12" fill="#56657a">Trace the best positive chain; keep unique</text>
+<text x="28" y="1497.32" font-size="12" fill="#56657a">strand/stop pairs and write stop-inclusive CDS.</text>
+<text x="28" y="1511.96" font-size="11" fill="#56657a">Drops: stopless ORFs and duplicate stops</text>
+</g>
+<g data-input="genome">
+<rect x="16" y="64" width="448" height="48" fill="#edf2f3" rx="6"/>
+<text x="240" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Genomic DNA</text>
+<text x="240" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">FASTA</text>
+</g>
+<g>
+<rect x="16" y="1551" width="316" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
+<text x="174" y="1571.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Predicted CDS</text>
+<text x="174" y="1588.96" font-size="11" fill="#56657a" text-anchor="middle">GFF3</text>
+</g>
+<rect x="16" y="1617" width="8" height="8" transform="rotate(45 20 1621)" fill="#D55E00"/>
+<text x="30" y="1624.96" font-size="11" fill="#56657a">step uses a method outside the reference library (figure 2)</text>
+</svg>
